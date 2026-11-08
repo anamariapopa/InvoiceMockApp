@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Vendor directory</h1>
+<form method="get" class="toolbar">
+  <input type="search" name="q" value="{{ q }}" class="field-input" placeholder="Search vendors">
+  <button type="submit" class="button-primary">Search</button>
+</form>
+<table class="data-table">
+  <thead>
+    <tr><th>Vendor ID</th><th>Name</th><th>Country</th><th>Status</th><th>Payment terms</th></tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row['vendor_id'] }}</td>
+      <td>{{ row['name'] }}</td>
+      <td>{{ row['country'] }}</td>
+      <td>{{ row['status'] }}</td>
+      <td>{{ row['payment_terms'] }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<div class="pagination-row">
+  <span>Showing {{ showing_start }}-{{ showing_end }} of {{ total }}</span>
+  <div class="pagination-controls">
+    <a href="{{ url_for('main.vendors', q=q, page=1) }}">First</a>
+    <a href="{{ url_for('main.vendors', q=q, page=page-1 if page > 1 else 1) }}">Previous</a>
+    {% for n in range(1, pages + 1) %}
+      <a href="{{ url_for('main.vendors', q=q, page=n) }}" {% if n == page %}class="active"{% endif %}>{{ n }}</a>
+    {% endfor %}
+    <a href="{{ url_for('main.vendors', q=q, page=page+1 if page < pages else pages) }}">Next</a>
+    <a href="{{ url_for('main.vendors', q=q, page=pages) }}">Last</a>
+  </div>
+</div>
+{% endblock %}

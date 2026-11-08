@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card">
+  <h1>Sign in</h1>
+  {% if error %}
+    <div class="form-error">{{ error }}</div>
+  {% endif %}
+  <form method="post" class="stacked-form">
+    <label>
+      <span>Username</span>
+      <input name="username" type="text" value="{{ request.form.get('username', '') }}" required>
+    </label>
+    <label>
+      <span>Password</span>
+      <input name="password" type="password" required>
+    </label>
+    <button type="submit" class="button-primary">Sign in</button>
+  </form>
+</div>
+{% endblock %}

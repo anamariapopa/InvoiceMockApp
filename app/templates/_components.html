@@ -1,0 +1,49 @@
+{% macro button(key, text=None, attrs=None) %}
+  {% set item = ui(key) %}
+  {% set merged = dict(item) %}
+  {% if attrs %}{% set merged = dict(item, **attrs) %}{% endif %}
+  <button {% for k, v in merged.items() if k not in ['text','label'] %} {{ k }}="{{ v }}"{% endfor %}>{{ text or item.get('text','') }}</button>
+{% endmacro %}
+
+{% macro text_input(key, value='') %}
+  {% set item = ui(key) %}
+  <label>{{ item.get('label', item.get('name','')) }}
+    <input {% for k, v in item.items() if k not in ['label','text'] %} {{ k }}="{{ v }}"{% endfor %} value="{{ value }}">
+  </label>
+{% endmacro %}
+
+{% macro select(key, options=None, selected='') %}
+  {% set item = ui(key) %}
+  <label>{{ item.get('label', item.get('name','')) }}
+    <select {% for k, v in item.items() if k not in ['label','text'] %} {{ k }}="{{ v }}"{% endfor %}>
+      {% if options %}
+        {% for option in options %}
+          <option value="{{ option.value }}" {% if option.value == selected %}selected{% endif %}>{{ option.label }}</option>
+        {% endfor %}
+      {% endif %}
+    </select>
+  </label>
+{% endmacro %}
+
+{% macro checkbox(key, checked=False) %}
+  {% set item = ui(key) %}
+  <label class="checkbox-row">
+    <input type="checkbox" {% for k, v in item.items() if k not in ['label','text'] %} {{ k }}="{{ v }}"{% endfor %} {% if checked %}checked{% endif %}>
+    <span>{{ item.get('label', '') }}</span>
+  </label>
+{% endmacro %}
+
+{% macro modal(id, title='') %}
+  <div class="modal hidden" id="{{ id }}" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>{{ title }}</h3>
+      <div class="modal-body">
+        {{ caller() }}
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro wrap(key) %}
+  {{ caller() }}
+{% endmacro %}

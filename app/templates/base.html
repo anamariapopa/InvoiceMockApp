@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}InvoiceFlow{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <script>
+      window.APP_CONFIG = {{ app_config() | tojson }};
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">InvoiceFlow</div>
+        {% if session.get('user_id') %}
+        <nav class="main-nav" aria-label="Main navigation">
+          <a href="{{ url_for('main.dashboard') }}" class="nav-link">Dashboard</a>
+          <a href="{{ url_for('main.vendors') }}" class="nav-link">Vendors</a>
+          <a href="{{ url_for('main.invoices') }}" class="nav-link">Invoices</a>
+          <a href="{{ url_for('main.logout') }}" class="nav-link">Logout</a>
+        </nav>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <div class="container">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>InvoiceFlow &copy; 2026</p>
+      </div>
+    </footer>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

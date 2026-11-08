@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>New Invoice</h1>
+{% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+<form id="invoice-form" method="post" class="stacked-form">
+  <div class="split-grid">
+    <label>
+      <span>Vendor</span>
+      <select name="vendor_id" class="field-input" required>
+        {% for vendor in vendors %}
+        <option value="{{ vendor['vendor_id'] }}">{{ vendor['name'] }} ({{ vendor['vendor_id'] }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>Invoice number</span>
+      <input name="invoice_no" type="text" class="field-input" required>
+    </label>
+    <label>
+      <span>Invoice date</span>
+      <input name="invoice_date" type="date" class="field-input" value="{{ today }}" required>
+    </label>
+    <label>
+      <span>Currency</span>
+      <select name="currency" class="field-input">
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="RON">RON</option>
+      </select>
+    </label>
+  </div>
+
+  <fieldset>
+    <legend>Payment terms</legend>
+    <label><input type="radio" name="payment_terms" value="Net 15"> Net 15</label>
+    <label><input type="radio" name="payment_terms" value="Net 30" checked> Net 30</label>
+    <label><input type="radio" name="payment_terms" value="Net 60"> Net 60</label>
+  </fieldset>
+
+  <div class="line-items-wrap">
+    <table class="data-table" id="line-items-table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Quantity</th>
+          <th>Unit price</th>
+          <th>Line total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input name="line_description_1" type="text" class="field-input" required></td>
+          <td><input name="line_quantity_1" type="number" min="1" step="1" class="field-input" value="1" required></td>
+          <td><input name="line_unit_price_1" type="number" min="0.01" step="0.01" class="field-input" value="1" required></td>
+          <td class="line-total-cell">0.00</td>
+          <td><button type="button" class="button-secondary remove-line">Remove</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="inline-actions">
+      <button type="button" class="button-secondary" id="add-line-button">Add line</button>
+    </div>
+  </div>
+
+  <div class="totals-box">
+    <div>Subtotal: <span id="subtotal-value">0.00</span></div>
+    <div>Tax: <span id="tax-value">0.00</span></div>
+    <div>Total: <span id="total-value">0.00</span></div>
+  </div>
+
+  <label>
+    <span>Tax rate</span>
+    <select name="tax_rate" id="tax-rate" class="field-input">
+      <option value="0">0%</option>
+      <option value="9">9%</option>
+      <option value="19">19%</option>
+    </select>
+  </label>
+
+  <label>
+    <span>Notes</span>
+    <textarea name="notes" class="field-input" rows="4"></textarea>
+  </label>
+
+  <label>
+    <span>Attachment</span>
+    <input type="file" name="attachment" accept=".pdf" class="field-input">
+  </label>
+
+  <label class="checkbox-row">
+    <input type="checkbox" id="invoice-confirm-checkbox" name="confirm" value="1">
+    <span>I confirm the data is correct</span>
+  </label>
+
+  <div class="form-actions">
+    <button type="submit" class="button-primary" id="submit-button" disabled>Submit</button>
+    <a href="{{ url_for('main.invoices') }}" class="button-link">Cancel</a>
+  </div>
+</form>
+
+<div class="modal hidden" id="confirm-modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3>Review and confirm</h3>
+    <div id="confirm-summary"></div>
+    <div class="modal-actions">
+      <button type="button" class="button-secondary" id="cancel-confirm">Back</button>
+      <button type="button" class="button-primary" id="confirm-submit">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="result-modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3>Invoice submitted</h3>
+    <p>Confirmation ID: <span id="result-confirmation-id"></span></p>
+    <div class="modal-actions">
+      <a href="{{ url_for('main.invoices') }}" class="button-primary">Go to invoice</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

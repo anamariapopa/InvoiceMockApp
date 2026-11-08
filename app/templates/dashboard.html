@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Welcome, {{ user['full_name'] }}</h1>
+<div class="cards-grid">
+  {% for label, value in [('Draft', counts.get('Draft', 0)), ('Submitted', counts.get('Submitted', 0)), ('Approved', counts.get('Approved', 0)), ('Rejected', counts.get('Rejected', 0))] %}
+  <div class="summary-card">
+    <div class="summary-label">{{ label }}</div>
+    <div class="summary-value">{{ value }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

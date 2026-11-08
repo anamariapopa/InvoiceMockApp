@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Invoice {{ invoice['invoice_no'] }}</h1>
+<div class="detail-grid">
+  <div><strong>Vendor:</strong> {{ vendor['name'] }}</div>
+  <div><strong>Invoice date:</strong> {{ invoice['invoice_date'] }}</div>
+  <div><strong>Status:</strong> {{ invoice['status'] }}</div>
+  <div><strong>Confirmation ID:</strong> {{ invoice['confirmation_id'] }}</div>
+  <div><strong>Currency:</strong> {{ invoice['currency'] }}</div>
+  <div><strong>Payment terms:</strong> {{ invoice['payment_terms'] }}</div>
+</div>
+<table class="data-table">
+  <thead>
+    <tr><th>Description</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item['description'] }}</td>
+      <td>{{ item['quantity'] }}</td>
+      <td>{{ '%.2f' % item['unit_price'] }}</td>
+      <td>{{ '%.2f' % item['line_total'] }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
