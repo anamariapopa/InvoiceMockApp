@@ -18,7 +18,7 @@ def _demo_attribute_hook(attrs: dict[str, object], params: dict[str, object]) ->
     sanitized = dict(attrs)
     sanitized['id'] = params.get('id', sanitized.get('id'))
     classes = sanitized.get('class', '')
-    class_string = str(classes)
+    class_string = ' '.join(map(str, classes)) if isinstance(classes, (list, tuple)) else str(classes)
     if class_string:
         sanitized['class'] = f'{class_string} mutation-demo'
     else:
@@ -39,6 +39,22 @@ CATALOG: dict[str, MutationSpec] = {
         description='Demo attribute mutation that renames a target element id for mutation testing.',
         targets=['invoice.number'],
         params={'id': 'input-invoice-number-mutated'},
+        hook=_demo_attribute_hook,
+    ),
+    'M-ATTR-02': MutationSpec(
+        id='M-ATTR-02',
+        category='attribute',
+        description='Demo attribute mutation that renames the invoice date field id.',
+        targets=['invoice.date'],
+        params={'id': 'input-invoice-date-mutated'},
+        hook=_demo_attribute_hook,
+    ),
+    'M-ATTR-03': MutationSpec(
+        id='M-ATTR-03',
+        category='attribute',
+        description='Demo attribute mutation that renames the vendor selector id.',
+        targets=['invoice.vendor_select'],
+        params={'id': 'select-invoice-vendor-mutated'},
         hook=_demo_attribute_hook,
     ),
     'M-BEHAV-01': MutationSpec(

@@ -6,7 +6,7 @@
   <div class="split-grid">
     <label>
       <span>Vendor</span>
-      <select name="vendor_id" class="field-input" required>
+      <select name="vendor_id" id="select-invoice-vendor" class="field-input" required>
         {% for vendor in vendors %}
         <option value="{{ vendor['vendor_id'] }}">{{ vendor['name'] }} ({{ vendor['vendor_id'] }})</option>
         {% endfor %}
@@ -14,11 +14,11 @@
     </label>
     <label>
       <span>Invoice number</span>
-      <input name="invoice_no" type="text" class="field-input" required>
+      <input name="invoice_no" type="text" id="input-invoice-number" class="field-input" required>
     </label>
     <label>
       <span>Invoice date</span>
-      <input name="invoice_date" type="date" class="field-input" value="{{ today }}" required>
+      <input name="invoice_date" type="date" id="input-invoice-date" class="field-input" value="{{ today }}" required>
     </label>
     <label>
       <span>Currency</span>
@@ -94,7 +94,7 @@
   </label>
 
   <div class="form-actions">
-    <button type="submit" class="button-primary" id="submit-button" disabled>Submit</button>
+    <button type="submit" class="button-primary" id="btn-submit-invoice" disabled>Submit</button>
     <a href="{{ url_for('main.invoices') }}" class="button-link">Cancel</a>
   </div>
 </form>

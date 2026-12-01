@@ -28,6 +28,13 @@ def create_app() -> Flask:
 
     @app.after_request
     def apply_mutations(response):
+        if 'mutation_stage' in request.args:
+            response.set_cookie(
+                'mutation_stage',
+                str(current_app.config['MUTATION_STAGE']),
+                httponly=True,
+                samesite='Lax',
+            )
         if response.mimetype != 'text/html':
             return response
         if request.path.startswith('/static'):

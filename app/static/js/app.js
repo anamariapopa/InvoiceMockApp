@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!form) return;
 
   const confirmCheckbox = document.getElementById('invoice-confirm-checkbox');
-  const submitButton = document.getElementById('submit-button');
+  const submitButton = document.getElementById('btn-submit-invoice');
   const modal = document.getElementById('confirm-modal');
   const resultModal = document.getElementById('result-modal');
   const confirmSummary = document.getElementById('confirm-summary');
@@ -72,9 +72,17 @@ document.addEventListener('DOMContentLoaded', function () {
         return data;
       });
     }).then(function (data) {
-      spinner.remove();
-      document.getElementById('result-confirmation-id').textContent = data.confirmation_id;
-      resultModal.classList.remove('hidden');
+      function showResult() {
+        spinner.remove();
+        document.getElementById('result-confirmation-id').textContent = data.confirmation_id;
+        resultModal.classList.remove('hidden');
+      }
+
+      if (submitButton.dataset.behavior === 'delay_after_submit') {
+        window.setTimeout(showResult, 1000);
+      } else {
+        showResult();
+      }
     }).catch(function (error) {
       spinner.textContent = error.message;
     });

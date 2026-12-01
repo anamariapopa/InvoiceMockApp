@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 from flask import request
 
 from .catalog import CATALOG
+from ..ui_registry import REGISTRY
 
 ROOT = Path(__file__).resolve().parent.parent
 STAGES_PATH = ROOT / 'mutations' / 'stages.json'
@@ -36,6 +37,9 @@ class MutationEngine:
         if stage < 0:
             logging.warning('Mutation stage value %s is invalid; falling back to stage 0', candidate)
             return 0
+        if str(stage) not in MutationEngine.load_stage_data():
+            logging.warning('Mutation stage value %s is not configured; falling back to stage 0', candidate)
+            return 0
         return stage
 
     @staticmethod
@@ -49,15 +53,20 @@ class MutationEngine:
         config = data.get(str(stage), {})
         if not config:
             return {'stage': 0, 'mutations': []}
-        return {'stage': stage, 'mutations': config.get('mutations', [])}
+        return {'stage': stage, 'mutations': MutationEngine.get_mutations_for_stage(stage)}
 
     @staticmethod
     def get_mutations_for_stage(stage: int) -> list[str]:
         stages = MutationEngine.load_stage_data()
         seen: set[str] = set()
+        visited_stages: set[int] = set()
         order: list[str] = []
         current_stage = stage
         while str(current_stage) in stages:
+            if current_stage in visited_stages:
+                logging.warning('Mutation stage inheritance cycle at stage %s', current_stage)
+                break
+            visited_stages.add(current_stage)
             stage_config = stages[str(current_stage)]
             for mutation_id in stage_config.get('mutations', []):
                 if mutation_id not in seen:
@@ -79,9 +88,32 @@ class MutationEngine:
 
     def apply_structure_mutations(self, html: str, request_obj: Any) -> str:
         stage = MutationEngine.resolve_active_stage(request_obj)
-        if stage == 0:
+        mutation_ids = self.get_mutations_for_stage(stage)
+        if not mutation_ids:
             return html
         soup = BeautifulSoup(html, 'html.parser')
+        for mutation_id in mutation_ids:
+            mutation = CATALOG.get(mutation_id)
+            if not mutation:
+                continue
+            for target in mutation.targets:
+                registry_entry = REGISTRY.get(target)
+                if not registry_entry:
+                    continue
+                element = soup.find(id=registry_entry.get('id'))
+                if element is None and registry_entry.get('name'):
+                    element = soup.find(
+                        registry_entry.get('tag'),
+                        attrs={'name': registry_entry['name']},
+                    )
+                if element is None:
+                    continue
+                attrs = mutation.hook(dict(element.attrs), mutation.params)
+                for name, value in attrs.items():
+                    if value is None:
+                        element.attrs.pop(name, None)
+                    else:
+                        element[name] = value
         return str(soup)
 
     def expose_client_behavior(self) -> dict[str, Any]:

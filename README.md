@@ -70,7 +70,7 @@ The invoice seed uses `random.Random(42)` so generated line-item values are repe
 
 ## Mutation-stage configuration
 
-Mutation definitions are kept in `app/mutations/catalog.py`; stage membership is configured in `app/mutations/stages.json`. Stage 0 is the baseline. Stage 1 currently lists the two demo mutation IDs, `M-ATTR-01` and `M-BEHAV-01`.
+Mutation definitions are kept in `app/mutations/catalog.py`; stage membership is configured in `app/mutations/stages.json`. Stage 0 is the baseline. Stage 1 renames the invoice-number field and delays the successful submission dialog. Stage 2 renames the invoice-date field, and stage 3 renames the vendor selector. Stages 2 and 3 are independent so you can test each locator mutation separately.
 
 The active stage is resolved in this order:
 
@@ -79,7 +79,7 @@ The active stage is resolved in this order:
 3. `INVOICEFLOW_STAGE` environment variable
 4. Stage 0
 
-For example, open `/login?mutation_stage=1` to request stage 1 for that request. The query parameter is not automatically saved to a cookie, so use the environment variable to keep a stage active across page navigations:
+For example, open `/login?mutation_stage=1` to activate stage 1. A stage supplied in the query string is saved in a cookie, so it remains active across page navigations and API requests. Use the environment variable when you want a stage active from server startup:
 
 ```powershell
 $env:INVOICEFLOW_STAGE = "1"
@@ -88,7 +88,7 @@ python run.py
 
 Invalid or negative stage values fall back to stage 0 and are logged. The stage file supports an `extends` field for inheriting another stage's mutation IDs.
 
-The registry is in `app/ui_registry.py`, and `python -m app.registry_dump` prints its entries. The current mutation scaffold is partial: the attribute hook is not connected to template rendering, the structure hook does not yet change the HTML, behavior flags are exposed but not consumed by the JavaScript, and timing hooks are not implemented. Treat the two stage-1 entries as configuration examples, not as UI changes that are currently observable in the portal.
+The registry is in `app/ui_registry.py`, and `python -m app.registry_dump` prints its entries. Configured attribute and behavior mutations are applied to matching rendered elements. Each attribute mutation also adds a `mutation-demo` class to the changed element.
 
 ## Tests
 

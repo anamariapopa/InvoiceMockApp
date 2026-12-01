@@ -4,5 +4,11 @@
   },
   "1": {
     "mutations": ["M-ATTR-01", "M-BEHAV-01"]
+  },
+  "2": {
+    "mutations": ["M-ATTR-02"]
+  },
+  "3": {
+    "mutations": ["M-ATTR-03"]
   }
 }
