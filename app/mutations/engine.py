@@ -96,6 +96,9 @@ class MutationEngine:
             mutation = CATALOG.get(mutation_id)
             if not mutation:
                 continue
+            if mutation.structure_hook:
+                mutation.structure_hook(soup, mutation.params)
+                continue
             for target in mutation.targets:
                 registry_entry = REGISTRY.get(target)
                 if not registry_entry:
@@ -107,6 +110,8 @@ class MutationEngine:
                         attrs={'name': registry_entry['name']},
                     )
                 if element is None:
+                    continue
+                if mutation.hook is None:
                     continue
                 attrs = mutation.hook(dict(element.attrs), mutation.params)
                 for name, value in attrs.items():

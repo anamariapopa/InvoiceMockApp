@@ -70,7 +70,7 @@ The invoice seed uses `random.Random(42)` so generated line-item values are repe
 
 ## Mutation-stage configuration
 
-Mutation definitions are kept in `app/mutations/catalog.py`; stage membership is configured in `app/mutations/stages.json`. Stage 0 is the baseline. Stage 1 renames the invoice-number field and delays the successful submission dialog. Stage 2 renames the invoice-date field, and stage 3 renames the vendor selector. Stages 2 and 3 are independent so you can test each locator mutation separately.
+Mutation definitions are kept in `app/mutations/catalog.py`; stage membership is configured in `app/mutations/stages.json`. Stage 0 is the baseline. Stage 1 renames the invoice-number field, replaces its `.field-input` class, and delays the successful submission dialog. Stage 2 renames the invoice-date field and replaces the original four-field grid with separate identity and scheduling sections. Stage 3 renames the vendor selector and reorganizes the form into primary, sidebar, and review sections. These structural changes break locators that depend on the original ancestry or layout, while leaving field names and form submission intact. Stages 2 and 3 are independent so you can test each change separately.
 
 The active stage is resolved in this order:
 
